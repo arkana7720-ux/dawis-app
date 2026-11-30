@@ -16,6 +16,29 @@ const cache = new Map<string, { t: number; data: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
 const listeners = new Set<() => void>();
 
+/** Penanda agar halaman hanya dimuat ulang sekali saat sesi bermasalah. */
+const KUNCI_RELOAD = "dawis-sesi-dimuat-ulang";
+
+function muatUlangSekali() {
+  if (typeof window === "undefined") return;
+  try {
+    if (sessionStorage.getItem(KUNCI_RELOAD)) return;
+    sessionStorage.setItem(KUNCI_RELOAD, "1");
+    window.location.reload();
+  } catch {
+    // sessionStorage bisa diblokir; abaikan
+  }
+}
+
+function bersihkanPenandaReload() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(KUNCI_RELOAD);
+  } catch {
+    // abaikan
+  }
+}
+
 export async function fetchApi<T>(url: string, ttlMs = TTL_MS): Promise<T> {
   const now = Date.now();
   const hit = cache.get(url);
@@ -28,11 +51,16 @@ export async function fetchApi<T>(url: string, ttlMs = TTL_MS): Promise<T> {
     .then(async (r) => {
       if (!r.ok) {
         const j = await r.json().catch(() => ({}));
+        // 401 = sesi perlu diperbarui (mis. token kedaluwarsa / jam token
+        // tidak cocok). Middleware akan menyegarkan sesi saat halaman dimuat
+        // ulang, jadi cukup reload sekali.
+        if (r.status === 401) muatUlangSekali();
         throw new Error(j.error || "Gagal memuat data");
       }
       return r.json();
     })
     .then((data) => {
+      bersihkanPenandaReload();
       cache.set(url, { t: Date.now(), data });
       return data;
     })

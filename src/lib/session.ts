@@ -43,6 +43,17 @@ async function ambilJwks(paksa = false): Promise<Jwk[]> {
   return pending;
 }
 
+/**
+ * Token dengan `iat` (waktu terbit) di masa depan ditolak PostgREST dengan
+ * pesan "JWT issued at future". Biasanya terjadi kalau jam perangkat yang
+ * dipakai login lebih maju dari jam server. Deteksi di sini supaya sesi bisa
+ * disegarkan otomatis (token baru memakai jam server yang benar).
+ */
+export function iatDiMasaDepan(claims: unknown): boolean {
+  const iat = (claims as { iat?: unknown } | null)?.iat;
+  return typeof iat === "number" && iat * 1000 > Date.now() + 60_000;
+}
+
 export async function ambilClaims(sb: SupabaseClient) {
   try {
     const { data, error } = await sb.auth.getClaims(undefined, {
