@@ -112,7 +112,7 @@ function GenderAvatar({ w, size = "md" }: { w: WargaRow; size?: "md" | "lg" }) {
   const sz = size === "lg" ? "h-14 w-14 text-lg" : "h-9 w-9 text-[11px]";
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${grad} ${sz} font-bold text-white shadow-sm`}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${grad} ${sz} font-bold text-white shadow-md ring-2 ring-white/80`}
     >
       {initials || "?"}
       <span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-white ${dot}`} />
@@ -236,7 +236,7 @@ export default function WargaPage() {
     const term = q.toLowerCase().trim();
     return base.filter((w) => {
       if (term) {
-        const hay = `${w.nama} ${w.keluarga_nama} ${w.bangunan_nama} ${w.kelompok_nama}`.toLowerCase();
+        const hay = `${w.nama} ${w.keluarga_nama} ${w.bangunan_nama} ${w.kelompok_nama} ${w.pekerjaan}`.toLowerCase();
         if (!hay.includes(term)) return false;
       }
       if (fKel && w.kelompok_nama !== fKel) return false;
@@ -653,7 +653,7 @@ export default function WargaPage() {
               <input
                 ref={searchRef}
                 className={`${inputCls} pl-10 pr-16`}
-                placeholder="Cari nama, keluarga, atau bangunan..."
+                placeholder="Cari nama, keluarga, alamat, atau pekerjaan..."
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -876,108 +876,148 @@ export default function WargaPage() {
       ) : (
         <>
           <Card className="hidden overflow-hidden md:block">
-            <div className="max-h-[calc(100vh-330px)] min-h-[240px] overflow-auto">
-              <table className="w-full text-sm">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200/60 bg-gradient-to-r from-emerald-50/70 via-white/40 to-transparent px-5 py-2.5">
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100/90 text-emerald-700 ring-1 ring-emerald-200/60">
+                  <Icon name="users" className="h-3.5 w-3.5" />
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">
+                  Daftar Warga
+                </span>
+                <span className="rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-extrabold tabular-nums text-emerald-700">
+                  {filtered.length}
+                </span>
+              </div>
+              <span className="hidden text-[10px] font-medium text-slate-400 lg:inline">
+                Diurutkan: Kelompok → Bangunan → Keluarga
+              </span>
+            </div>
+            <div className="max-h-[calc(100vh-360px)] min-h-[240px] overflow-auto">
+              <table className="w-full min-w-[1010px] border-separate border-spacing-0 text-sm">
                 <thead className="sticky top-0 z-10">
-                  <tr className="border-b border-white/70 bg-white/80 backdrop-blur-md">
-                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Warga</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Alamat</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Hubungan</th>
-                    <th className="px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">Usia</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Kategori</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Kategori Baru</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Fungsional</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Pendidikan</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">KB</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
-                    <th className="px-4 py-3"></th>
+                  <tr>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 py-2.5 pl-5 pr-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">Warga</th>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 px-2.5 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">Alamat</th>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 px-2.5 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">Hubungan</th>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 px-2.5 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">Usia</th>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 px-2.5 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">Kategori Usia</th>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 px-2.5 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">Pendidikan</th>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 px-2.5 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">Pekerjaan</th>
+                    <th className="whitespace-nowrap border-b border-slate-200/70 bg-white/85 px-2.5 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 backdrop-blur-md">KB / Status</th>
+                    <th className="border-b border-slate-200/70 bg-white/85 py-2.5 pl-2.5 pr-4 backdrop-blur-md"><span className="sr-only">Aksi</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/60">
+                <tbody>
                   {filtered.map((w) => (
-                    <tr key={w.id} className="group transition-colors hover:bg-emerald-50/60">
-                      <td className="px-5 py-3">
+                    <tr key={w.id} className="group transition-colors odd:bg-white/25 hover:bg-emerald-50/60">
+                      <td className="border-b border-slate-200/50 py-3 pl-5 pr-2.5">
                         <div className="flex items-center gap-3">
                           <GenderAvatar w={w} />
                           <div className="min-w-0">
-                            <p className="truncate font-bold text-slate-800">{w.nama}</p>
-                            <p className="text-xs text-slate-500">
-                              {w.jenis_kelamin === "L" ? "Laki-laki" : w.jenis_kelamin === "P" ? "Perempuan" : "-"} ·{" "}
+                            <p className="truncate text-[13px] font-bold leading-tight text-slate-800">{w.nama}</p>
+                            <p className="mt-0.5 text-[11px] text-slate-400">
+                              {w.jenis_kelamin === "L" ? "Laki-laki" : w.jenis_kelamin === "P" ? "Perempuan" : "—"} ·{" "}
                               {formatTanggal(w.tanggal_lahir)}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-slate-600">
-                        <p className="truncate">{w.bangunan_nama}</p>
-                        <p className="truncate text-[11px] text-slate-500">{w.kelompok_nama}</p>
+                      <td className="border-b border-slate-200/50 px-2.5 py-3">
+                        <p className="max-w-[130px] truncate text-xs font-medium text-slate-600" title={w.bangunan_nama}>{w.bangunan_nama}</p>
+                        <p className="max-w-[130px] truncate text-[10.5px] text-slate-400">{w.kelompok_nama}</p>
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="border-b border-slate-200/50 px-2.5 py-3">
                         {w.hubungan ? (
                           <Badge color={hubunganColor(w.hubungan) as any}>{w.hubungan}</Badge>
                         ) : (
-                          <span className="text-slate-300">-</span>
+                          <span className="text-slate-300">—</span>
                         )}
                       </td>
-                      <td className="px-3 py-3 text-center font-semibold tabular-nums text-slate-700">{w.usia ?? "-"}</td>
-                      <td className="px-3 py-3">
-                        {w.kategori ? (
-                          <Badge color={katColor(w.kategori) as any}>{w.kategori}</Badge>
-                        ) : (
-                          "-"
-                        )}
+                      <td className="border-b border-slate-200/50 px-2.5 py-3 text-center">
+                        <span className="inline-flex min-w-[34px] items-center justify-center rounded-lg bg-slate-100/80 px-2 py-1 text-xs font-bold tabular-nums text-slate-600 ring-1 ring-inset ring-slate-200/50">
+                          {w.usia ?? "—"}
+                        </span>
                       </td>
-                      <td className="px-3 py-3">
-                        {w.kategori_usia_baru ? (
-                          <Badge color={katBaruColor(w.kategori_usia_baru) as any}>
-                            {labelKategoriUsiaBaru(w.usia)}
-                          </Badge>
-                        ) : (
-                          "-"
-                        )}
+                      <td className="border-b border-slate-200/50 px-2.5 py-3">
+                        <div className="flex flex-col items-start gap-1">
+                          {w.kategori_usia_fungsional ? (
+                            <span title="Kategori usia fungsional">
+                              <Badge color={katFungColor(w.kategori_usia_fungsional) as any}>
+                                {labelKategoriUsiaFungsional(w.tanggal_lahir)}
+                              </Badge>
+                            </span>
+                          ) : (
+                            <span className="text-slate-300">—</span>
+                          )}
+                          {(w.kategori || w.kategori_usia_baru) && (
+                            <span className="flex flex-wrap items-center gap-1 opacity-80" title="Kategori usia lama &amp; baru">
+                              {w.kategori && (
+                                <Badge color={katColor(w.kategori) as any}>{w.kategori}</Badge>
+                              )}
+                              {w.kategori_usia_baru && (
+                                <Badge color={katBaruColor(w.kategori_usia_baru) as any}>
+                                  {labelKategoriUsiaBaru(w.usia)}
+                                </Badge>
+                              )}
+                            </span>
+                          )}
+                        </div>
                       </td>
-                      <td className="px-3 py-3">
-                        {w.kategori_usia_fungsional ? (
-                          <Badge color={katFungColor(w.kategori_usia_fungsional) as any}>
-                            {labelKategoriUsiaFungsional(w.tanggal_lahir)}
-                          </Badge>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                      <td className="px-3 py-3">
+                      <td className="border-b border-slate-200/50 px-2.5 py-3">
                         {w.pendidikan ? (
                           <Badge color={pendColor(w.pendidikan) as any}>
                             {labelPendidikan(w.usia)}
                           </Badge>
                         ) : (
-                          "-"
+                          <span className="text-slate-300">—</span>
                         )}
                       </td>
-                      <td className="px-3 py-3 text-slate-600">{w.status_kb || "-"}</td>
-                      <td className="px-3 py-3">
-                        {fStatus === "aktif" ? (
-                          <div className="flex flex-wrap gap-1">
-                            {w.is_hamil && (
-                              <Badge color="rose" dot>🤰 Hamil</Badge>
-                            )}
-                            {w.wus && <Badge color="pink" dot>WUS</Badge>}
-                            {w.pus && <Badge color="rose" dot>PUS</Badge>}
-                            {!w.is_hamil && !w.wus && !w.pus && <span className="text-slate-300">-</span>}
-                          </div>
+                      <td className="border-b border-slate-200/50 px-2.5 py-3">
+                        {w.pekerjaan ? (
+                          <span
+                            title={w.pekerjaan}
+                            className="inline-flex max-w-[150px] items-center gap-1.5 rounded-lg bg-slate-50/90 px-2 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/60"
+                          >
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                            <span className="truncate">{w.pekerjaan}</span>
+                          </span>
                         ) : (
-                          <div>
-                            <Badge color={w.status_warga === "pindah" ? "amber" : "slate"} dot>
-                              {w.status_warga === "pindah" ? "Pindah" : "Meninggal"}
-                            </Badge>
-                            {w.tgl_status_berubah && (
-                              <p className="mt-0.5 text-[10px] text-slate-400">{formatTanggal(w.tgl_status_berubah)}</p>
-                            )}
-                          </div>
+                          <span className="text-[11px] italic text-slate-300">Belum diisi</span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-0.5 opacity-60 transition-opacity group-hover:opacity-100">
+                      <td className="border-b border-slate-200/50 px-2.5 py-3">
+                        <div className="flex flex-wrap items-center gap-1">
+                          {w.status_kb && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-100">
+                              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+                              KB {w.status_kb}
+                            </span>
+                          )}
+                          {fStatus === "aktif" ? (
+                            <>
+                              {w.is_hamil && (
+                                <Badge color="rose" dot>🤰 Hamil</Badge>
+                              )}
+                              {w.wus && <Badge color="pink" dot>WUS</Badge>}
+                              {w.pus && <Badge color="rose" dot>PUS</Badge>}
+                              {!w.status_kb && !w.is_hamil && !w.wus && !w.pus && (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </>
+                          ) : (
+                            <div>
+                              <Badge color={w.status_warga === "pindah" ? "amber" : "slate"} dot>
+                                {w.status_warga === "pindah" ? "Pindah" : "Meninggal"}
+                              </Badge>
+                              {w.tgl_status_berubah && (
+                                <p className="mt-0.5 text-[10px] text-slate-400">{formatTanggal(w.tgl_status_berubah)}</p>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="border-b border-slate-200/50 py-3 pl-2.5 pr-4">
+                        <div className="inline-flex items-center gap-0.5 rounded-xl bg-white/70 p-0.5 ring-1 ring-inset ring-slate-200/60 transition-colors group-hover:bg-white group-hover:ring-emerald-200/70">
                           <IconBtn icon="eye" tone="primary" title="Detail Warga" onClick={() => setDetailRow(w)} />
                           <IconBtn icon="edit" title="Edit" onClick={() => openEdit(w)} />
                           <IconBtn icon="swap" title="Ubah Status" onClick={() => openStatus(w)} />
@@ -1047,6 +1087,10 @@ export default function WargaPage() {
                   <p className="flex items-center gap-1.5">
                     <Icon name="calendar" className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                     {w.usia ?? "?"} tahun · {formatTanggal(w.tanggal_lahir)}
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <Icon name="idcard" className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                    {w.pekerjaan || "Pekerjaan belum diisi"}
                   </p>
                 </div>
 
