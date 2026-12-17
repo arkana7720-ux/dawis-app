@@ -652,7 +652,7 @@ export default function WargaPage() {
               <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 ref={searchRef}
-                className={`${inputCls} pl-10 pr-16`}
+                className={`${inputCls} w-full pl-10 pr-4 sm:pr-16`}
                 placeholder="Cari nama, keluarga, alamat, atau pekerjaan..."
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -1018,14 +1018,17 @@ export default function WargaPage() {
           </Card>
           <div className="grid grid-cols-1 gap-3 md:hidden">
             {filtered.map((w) => (
-              <Card key={w.id} className="p-4 transition-colors hover:bg-white/75">
-                <div className="relative flex items-start gap-3">
+              <Card key={w.id} className="p-0 transition-colors hover:bg-white/75">
+                <div className="flex items-start gap-3 p-4 pb-3">
                   <GenderAvatar w={w} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-slate-800">{w.nama}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <p className="truncate text-[15px] font-bold leading-snug text-slate-800">{w.nama}</p>
+                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                      {w.jenis_kelamin === "L" ? "Laki-laki" : w.jenis_kelamin === "P" ? "Perempuan" : "—"} ·{" "}
+                      {w.usia ?? "?"} th · {formatTanggal(w.tanggal_lahir)}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {w.hubungan && <Badge color={hubunganColor(w.hubungan) as any}>{w.hubungan}</Badge>}
-                      {w.is_hamil && <Badge color="rose" dot>🤰 Hamil</Badge>}
                       {fStatus === "arsip" && (
                         <Badge color={w.status_warga === "pindah" ? "amber" : "slate"} dot>
                           {w.status_warga === "pindah" ? "Pindah" : "Meninggal"}
@@ -1033,7 +1036,7 @@ export default function WargaPage() {
                       )}
                     </div>
                   </div>
-                  <div className="relative shrink-0">
+                  <div className="relative -mr-1 -mt-1 shrink-0">
                     <IconBtn icon="dots" title="Menu" onClick={() => setMenuFor(menuFor === w.id ? null : w.id)} />
                     {menuFor === w.id && (
                       <>
@@ -1045,10 +1048,10 @@ export default function WargaPage() {
                           <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-600 hover:bg-emerald-50/70" onClick={() => { openEdit(w); setMenuFor(null); }}>
                             <Icon name="edit" className="h-3.5 w-3.5" /> Edit Data
                           </button>
-                          <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50" onClick={() => openStatus(w)}>
+                          <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50" onClick={() => { openStatus(w); setMenuFor(null); }}>
                             <Icon name="swap" className="h-3.5 w-3.5" /> Ubah Status
                           </button>
-                          <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50" onClick={() => hapus(w)}>
+                          <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50" onClick={() => { setMenuFor(null); hapus(w); }}>
                             <Icon name="trash" className="h-3.5 w-3.5" /> Hapus
                           </button>
                         </div>
@@ -1057,52 +1060,71 @@ export default function WargaPage() {
                   </div>
                 </div>
 
-                <div className="mt-3 space-y-1.5 text-xs text-slate-500">
-                  <p className="flex items-center gap-1.5">
-                    <Icon name="building" className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                    {w.bangunan_nama} — {w.kelompok_nama}
-                  </p>
-                  <p className="flex items-center gap-1.5">
-                    <Icon name="calendar" className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                    {w.usia ?? "?"} tahun · {formatTanggal(w.tanggal_lahir)}
-                  </p>
-                  <p className="flex items-center gap-1.5">
-                    <Icon name="idcard" className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                    {w.pekerjaan || "Pekerjaan belum diisi"}
-                  </p>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  {w.kategori && <Badge color={katColor(w.kategori) as any}>{w.kategori}</Badge>}
-                  {w.kategori_usia_baru && (
-                    <Badge color={katBaruColor(w.kategori_usia_baru) as any}>
-                      {labelKategoriUsiaBaru(w.usia)}
-                    </Badge>
-                  )}
-                  {w.kategori_usia_fungsional && (
-                    <Badge color={katFungColor(w.kategori_usia_fungsional) as any}>
-                      {labelKategoriUsiaFungsional(w.tanggal_lahir)}
-                    </Badge>
-                  )}
-                  {w.pendidikan && (
-                    <Badge color={pendColor(w.pendidikan) as any}>
-                      {labelPendidikan(w.usia)}
-                    </Badge>
-                  )}
-                  {fStatus === "aktif" && w.wus && <Badge color="pink" dot>WUS</Badge>}
-                  {fStatus === "aktif" && w.pus && <Badge color="rose" dot>PUS</Badge>}
-                  {w.status_kb && <Badge color="blue">KB: {w.status_kb}</Badge>}
-                </div>
-
-                {fStatus === "arsip" && (
-                  <div className="mt-3 rounded-xl bg-white/60 px-3 py-2 text-xs text-slate-600 ring-1 ring-white/70">
-                    {w.status_warga === "pindah" ? "Pindah" : "Meninggal"}
-                    {w.tgl_status_berubah ? ` · ${formatTanggal(w.tgl_status_berubah)}` : ""}
-                    {w.catatan_status ? ` · ${w.catatan_status}` : ""}
+                <div className="mx-4 mb-3 rounded-xl bg-slate-50/70 px-3 py-2.5 text-xs ring-1 ring-inset ring-slate-200/50">
+                  <div className="grid grid-cols-[64px_1fr] items-start gap-x-2.5 gap-y-2">
+                    <span className="text-slate-400">Alamat</span>
+                    <span className="min-w-0 text-slate-600">
+                      <span className="font-medium">{w.bangunan_nama}</span>
+                      <span className="text-slate-400"> · {w.kelompok_nama}</span>
+                    </span>
+                    <span className="text-slate-400">Pekerjaan</span>
+                    {w.pekerjaan ? (
+                      <span className="min-w-0 font-medium text-slate-600">{w.pekerjaan}</span>
+                    ) : (
+                      <span className="italic text-slate-400">Belum diisi</span>
+                    )}
+                    <span className="text-slate-400">Kategori</span>
+                    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                      {w.kategori_usia_fungsional && (
+                        <Badge color={katFungColor(w.kategori_usia_fungsional) as any}>
+                          {labelKategoriUsiaFungsional(w.tanggal_lahir)}
+                        </Badge>
+                      )}
+                      {w.kategori_usia_baru && (
+                        <span
+                          className="text-[11px] text-slate-400"
+                          title={`Kategori baru: ${labelKategoriUsiaBaru(w.usia)} · Kategori lama: ${w.kategori || "-"}`}
+                        >
+                          {labelKategoriUsiaBaru(w.usia)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-slate-400">Pendidikan</span>
+                    {w.pendidikan ? (
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <Badge color={pendColor(w.pendidikan) as any}>
+                          {labelPendidikan(w.usia)}
+                        </Badge>
+                      </span>
+                    ) : (
+                      <span className="text-slate-300">—</span>
+                    )}
                   </div>
-                )}
 
-                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/70 pt-3">
+                  {(w.status_kb || (fStatus === "aktif" && (w.is_hamil || w.wus || w.pus))) && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-200/60 pt-2.5">
+                      {w.status_kb && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-100">
+                          <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+                          KB {w.status_kb}
+                        </span>
+                      )}
+                      {fStatus === "aktif" && w.is_hamil && <Badge color="rose" dot>🤰 Hamil</Badge>}
+                      {fStatus === "aktif" && w.wus && <Badge color="pink" dot>WUS</Badge>}
+                      {fStatus === "aktif" && w.pus && <Badge color="rose" dot>PUS</Badge>}
+                    </div>
+                  )}
+
+                  {fStatus === "arsip" && (
+                    <div className="mt-2.5 border-t border-slate-200/60 pt-2.5 text-[11px] leading-relaxed text-slate-500">
+                      {w.status_warga === "pindah" ? "Pindah" : "Meninggal"}
+                      {w.tgl_status_berubah ? ` · ${formatTanggal(w.tgl_status_berubah)}` : ""}
+                      {w.catatan_status ? ` · ${w.catatan_status}` : ""}
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 px-4 pb-4">
                   <Btn size="sm" variant="secondary" onClick={() => setDetailRow(w)}>
                     <Icon name="eye" className="h-3.5 w-3.5" />
                     Detail Warga
@@ -1122,6 +1144,7 @@ export default function WargaPage() {
               </Card>
             ))}
           </div>
+
         </>
       )}
 
