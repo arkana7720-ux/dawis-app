@@ -125,7 +125,8 @@ Jalankan berurutan di **SQL Editor**:
 3. `supabase/migration-v3-auth.sql`
 4. `supabase/migration-v4-admin.sql`
 5. `supabase/migration-v5-wa-template.sql`
-6. `supabase/claim-existing-data.sql` (kalau ada data lama yang perlu dipindahkan)
+6. `supabase/migration-v6-pekerjaan.sql`
+7. `supabase/claim-existing-data.sql` (kalau ada data lama yang perlu dipindahkan)
 
 Lalu isi `.env.local` (Settings → API) dan daftarkan akun pertama lewat
 `/register`. Jadikan akun itu admin:

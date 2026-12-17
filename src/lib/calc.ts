@@ -329,6 +329,28 @@ export const STATUS_KB_LIST = [
   "", "Pil", "Suntik", "IUD", "Implan", "Kondom", "MOW", "MOP", "TIAL", "Lainnya",
 ];
 
+/**
+ * Jenis pekerjaan (opsional, tapi disarankan diisi).
+ * Urutan mengikuti yang paling sering muncul di lingkungan Dawis.
+ */
+export const PEKERJAAN_LIST = [
+  "Tidak Bekerja",
+  "Ibu Rumah Tangga",
+  "Pelajar/Mahasiswa",
+  "PNS/TNI/Polri",
+  "Karyawan Swasta",
+  "Karyawan BUMN/BUMD",
+  "Wiraswasta",
+  "Pedagang",
+  "Petani/Pekebun",
+  "Peternak",
+  "Nelayan",
+  "Pekerja Harian Lepas",
+  "Sopir",
+  "Pensiun",
+  "Lainnya",
+];
+
 export const STATUS_WARGA_LIST = ["aktif", "pindah", "meninggal"];
 
 export const RISIKO_KEHAMILAN_LIST = ["normal", "tinggi"];

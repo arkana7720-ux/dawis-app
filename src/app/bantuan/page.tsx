@@ -26,6 +26,7 @@ const LANGKAH: { judul: string; poin: string[] }[] = [
     poin: [
       "Buka menu Data Warga, lalu 'Tambah Warga' atau 'Mulai Isi Data Warga' (panduan).",
       "Pilih keluarga, isi nama, jenis kelamin, tanggal lahir (boleh hanya tahun).",
+      "Pekerjaan boleh dikosongkan, tapi disarankan diisi (ketik bebas atau pilih dari saran).",
       "Usia, kategori usia, dan status WUS/PUS dihitung otomatis.",
       "Gunakan 'Simpan & Tambah Lagi' untuk mengisi satu keluarga sekaligus.",
     ],

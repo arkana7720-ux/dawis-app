@@ -6,6 +6,7 @@ import {
   HUBUNGAN_LIST,
   STATUS_KB_LIST,
   RISIKO_KEHAMILAN_LIST,
+  PEKERJAAN_LIST,
   hitungUsia,
 } from "@/lib/calc";
 
@@ -17,6 +18,7 @@ export interface WargaFormValues {
   bpjs: string;
   status_kb: string;
   catatan: string;
+  pekerjaan: string;
   is_hamil: boolean;
   hpl_kehamilan: string;
   risiko_kehamilan: string;
@@ -30,6 +32,7 @@ export const emptyWargaValues: WargaFormValues = {
   bpjs: "",
   status_kb: "",
   catatan: "",
+  pekerjaan: "",
   is_hamil: false,
   hpl_kehamilan: "",
   risiko_kehamilan: "normal",
@@ -171,6 +174,25 @@ export function WargaFields({
             <option key={h}>{h}</option>
           ))}
         </select>
+      </Field>
+
+      <Field
+        label="Pekerjaan"
+        hint="Opsional, tapi disarankan diisi. Ketik bebas atau pilih dari saran."
+      >
+        <input
+          className={inputCls}
+          list="pekerjaan-options"
+          placeholder="cth: Ibu Rumah Tangga"
+          autoComplete="off"
+          value={value.pekerjaan}
+          onChange={(e) => set({ pekerjaan: e.target.value })}
+        />
+        <datalist id="pekerjaan-options">
+          {PEKERJAAN_LIST.map((p) => (
+            <option key={p} value={p} />
+          ))}
+        </datalist>
       </Field>
 
       {kbVisible && (

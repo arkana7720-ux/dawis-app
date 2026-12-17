@@ -29,6 +29,7 @@ interface Anggota {
   bpjs: string;
   status_kb: string;
   catatan: string;
+  pekerjaan?: string;
   usia: number | null;
   is_hamil?: boolean;
   hpl_kehamilan?: string;
@@ -284,6 +285,7 @@ export default function StrukturPage() {
       bpjs: a.bpjs,
       status_kb: a.status_kb,
       catatan: a.catatan || "",
+      pekerjaan: a.pekerjaan || "",
       is_hamil: !!a.is_hamil,
       hpl_kehamilan: a.hpl_kehamilan || "",
       risiko_kehamilan: a.risiko_kehamilan || "normal",

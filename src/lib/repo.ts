@@ -37,6 +37,7 @@ export interface WargaRow {
   bpjs: string;
   status_kb: string;
   catatan: string;
+  pekerjaan: string;
   status_warga: string;
   tgl_status_berubah: string;
   catatan_status: string;
@@ -70,6 +71,7 @@ interface NestedRow {
   bpjs: string;
   status_kb: string;
   catatan: string;
+  pekerjaan?: string;
   status_warga?: string;
   tgl_status_berubah?: string;
   catatan_status?: string;
@@ -124,6 +126,7 @@ export async function getAllWarga(db: SupabaseClient): Promise<WargaRow[]> {
       bpjs: r.bpjs,
       status_kb: r.status_kb,
       catatan: r.catatan,
+      pekerjaan: r.pekerjaan ?? "",
       status_warga: r.status_warga ?? "aktif",
       tgl_status_berubah: r.tgl_status_berubah ?? "",
       catatan_status: r.catatan_status ?? "",
@@ -250,6 +253,7 @@ export interface WargaInput {
   bpjs: string;
   status_kb: string;
   catatan: string;
+  pekerjaan?: string;
   is_hamil?: boolean;
   hpl_kehamilan?: string;
   risiko_kehamilan?: string;
@@ -270,6 +274,7 @@ function wargaBaseFields(data: WargaInput) {
 
 function wargaExtraFields(data: WargaInput) {
   return {
+    pekerjaan: data.pekerjaan || "",
     is_hamil: !!data.is_hamil,
     hpl_kehamilan: data.hpl_kehamilan || "",
     risiko_kehamilan: data.risiko_kehamilan === "tinggi" ? "tinggi" : "normal",

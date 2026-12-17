@@ -17,7 +17,7 @@ export async function GET() {
       "Kelompok", "Bangunan", "Tipe Bangunan", "Keluarga (KRT)", "Nama",
       "Hubungan", "L/P", "Tanggal Lahir", "Usia", "Kategori Usia", "Kategori",
       "Kategori Usia Baru", "Kategori Usia Fungsional", "Pendidikan",
-      "BPJS", "Status KB", "WUS", "PUS",
+      "Pekerjaan", "BPJS", "Status KB", "WUS", "PUS",
     ];
     const lines = [header.join(",")];
     for (const w of rows) {
@@ -25,7 +25,7 @@ export async function GET() {
         [
           w.kelompok_nama, w.bangunan_nama, w.bangunan_tipe, w.keluarga_nama, w.nama,
           w.hubungan, w.jenis_kelamin, w.tanggal_lahir, w.usia ?? "",
-          w.kategori_usia, w.kategori, w.kategori_usia_baru, w.kategori_usia_fungsional, w.pendidikan, w.bpjs, w.status_kb,
+          w.kategori_usia, w.kategori, w.kategori_usia_baru, w.kategori_usia_fungsional, w.pendidikan, w.pekerjaan, w.bpjs, w.status_kb,
           w.wus ? "WUS" : "Bukan WUS", w.pus ? "PUS" : "Bukan PUS",
         ]
           .map(esc)

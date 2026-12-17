@@ -36,6 +36,7 @@ export async function POST(req: Request) {
       bpjs: body.bpjs?.trim() || "",
       status_kb: body.status_kb?.trim() || "",
       catatan: body.catatan?.trim() || "",
+      pekerjaan: body.pekerjaan?.trim() || "",
       is_hamil: !!body.is_hamil,
       hpl_kehamilan: parseTanggalLahir(body.hpl_kehamilan),
       risiko_kehamilan: body.risiko_kehamilan === "tinggi" ? "tinggi" : "normal",

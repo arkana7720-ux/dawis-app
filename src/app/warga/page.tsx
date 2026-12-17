@@ -56,6 +56,7 @@ interface WargaRow {
   bpjs: string;
   status_kb: string;
   catatan: string;
+  pekerjaan: string;
   status_warga: string;
   tgl_status_berubah: string;
   catatan_status: string;
@@ -308,6 +309,7 @@ export default function WargaPage() {
       bpjs: w.bpjs,
       status_kb: w.status_kb,
       catatan: w.catatan || "",
+      pekerjaan: w.pekerjaan || "",
       is_hamil: w.is_hamil,
       hpl_kehamilan: w.hpl_kehamilan || "",
       risiko_kehamilan: w.risiko_kehamilan || "normal",
@@ -1160,6 +1162,7 @@ export default function WargaPage() {
               )}
               <InfoRow label="Alamat" value={`${detailRow.bangunan_nama} — ${detailRow.kelompok_nama}`} />
               <InfoRow label="Keluarga (KRT)" value={detailRow.keluarga_nama || "-"} />
+              <InfoRow label="Pekerjaan" value={detailRow.pekerjaan || "-"} />
               <InfoRow label="No. BPJS" value={detailRow.bpjs || "-"} />
               <InfoRow label="Status KB" value={detailRow.status_kb || "Tidak KB"} />
               {detailRow.is_hamil && (
